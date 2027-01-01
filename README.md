@@ -4,11 +4,12 @@
 
 Hold the mic and say *"My mom loves gardening, hates candles. Her birthday is Dec 30, budget 40 dollars."* Knitwit hears you through the **Deepgram connector (nova-3)**, knits a patch for Mom onto its ugly sweater, writes her into `data.json` on the **Sprite's own durable disk**, and **answers out loud (Aura-2)** with 3 gift ideas that respect her dislikes and your budget. Ask **"Who am I forgetting?"** and its **Knit Check** bar tells you who is next — and how many days you have left.
 
-**▶ Live demo:** https://knitwit-cac6l.sprites.app
+**▶ Live demo:** https://knitwit-cac6l.sprites.app *(paused since 2026-12-28 — Fly.io returns HTTP 402 `payment_method_required`: the Free-plan $1 credit ran out and no card was added; the Sprite is suspended, not deleted)*
+**🧶 Static demo mirror (always online):** https://slowdays.cv/knitwit/ — the 32-second video, 4 screenshots and the full write-up, hosted zero-cost
 **🎬 32-second video:** [X post](https://x.com/Ethenoai/status/2136640632055865767) · [`demo/knitwit-demo.mp4`](demo/knitwit-demo.mp4)
 **🧾 Code:** this repo — [`app/server.py`](app/server.py) (agent + HTTP server) · [`app/index.html`](app/index.html) (ugly-sweater UI)
 
-> ⏳ **Honest demo window:** the live Sprite runs on Fly's Free-plan **$1 credit, which expires 2026-12-28 00:00 UTC (08:00 Dec 28, CST)**. After that the URL may sleep or stop answering. The 32-second video, the four screenshots in [`demo/`](demo/) and all the source here stay live — and [Deploy it yourself](#deploy-it-yourself) rebuilds it on your own Fly account in about five minutes. Build + recording spent about **$0.01** of that credit.
+> ⏳ **Honest demo window:** the live Sprite ran on Fly's Free-plan **$1 credit, which ran out 2026-12-28 00:00 UTC (08:00 Dec 28, CST)** — the URL now answers HTTP 402 `payment_method_required` (billing status `TRIAL_ENDED`) and the Sprite is suspended, not deleted; adding a card was deliberately out of scope. The 32-second video, the four screenshots in [`demo/`](demo/) and all the source here stay live — a **static demo mirror** is at https://slowdays.cv/knitwit/, and [Deploy it yourself](#deploy-it-yourself) rebuilds it on your own Fly account in about five minutes. Build + recording spent about **$0.01** of that credit.
 >
 > 🔑 **No API keys on the Sprite.** Deepgram and OpenRouter are both Sprites connectors: the gateway identifies this Sprite and attaches the stored credential on the way out.
 
@@ -18,7 +19,7 @@ Hold the mic and say *"My mom loves gardening, hates candles. Her birthday is De
 
 | Time | Do this | What you should see |
 | --- | --- | --- |
-| 0–5 s | Open https://knitwit-cac6l.sprites.app and hold the 🎤 button (or click the chip **👩 Mom · gardening · Dec 30**) | Snow, blinking lights, a knitted patch per person, a **Knit Check** bar on top. No mic? Type below, upload a voice note, or click a chip. |
+| 0–5 s | Open https://knitwit-cac6l.sprites.app and hold the 🎤 button (or click the chip **👩 Mom · gardening · Dec 30**). Sprite paused? The [static mirror](https://slowdays.cv/knitwit/) has the whole flow on video + screenshots. | Snow, blinking lights, a knitted patch per person, a **Knit Check** bar on top. No mic? Type below, upload a voice note, or click a chip. |
 | 5–15 s | Say *"My mom loves gardening and hates candles. Her birthday is Dec 30, budget 40 dollars."* → let go | "👂 Deepgram heard: …" → a new **Mom** patch pops onto the sweater, an Aura-2 voice reply plays, Knit Check flips to *"next up is Mom — birthday Dec 30 (in 4 days) · budget $40"* |
 | 15–20 s | Click the Mom patch (or the chip **🎁 Gift ideas for Mom**) | 3 concrete gift ideas that dodge candles and stay under $40. |
 | 20–30 s | Refresh the page, then skim the [architecture](#architecture) | People, patches and the yarn count come back from disk: the sweater survives suspend and restart. |
@@ -124,7 +125,7 @@ Every command below matches the Sprites 2 OpenAPI (`Sprites-Api-Version: 2026-12
 
 ## Honest limitations
 
-- **The live demo has a deadline.** It runs on a Free-plan **$1 Fly.io credit that expires 2026-12-28 00:00 UTC (08:00 Dec 28 CST)**. After that the Sprite may sleep or stop answering and the URL may fail. The [32 s video](https://x.com/Ethenoai/status/2136640632055865767), the screenshots in `demo/` and all source stay online; redeploying with the commands above takes about five minutes. Build + demo spent about $0.01, with a 90-cent `spend_limit` as a guard.
+- **The live demo has a deadline.** It ran on a Free-plan **$1 Fly.io credit that ran out 2026-12-28 00:00 UTC (08:00 Dec 28 CST)**; the URL now returns HTTP 402 `payment_method_required` and the Sprite is suspended (not deleted). The [32 s video](https://x.com/Ethenoai/status/2136640632055865767), a [static demo mirror](https://slowdays.cv/knitwit/), the screenshots in `demo/` and all source stay online; redeploying with the commands above takes about five minutes. Build + demo spent about $0.01, with a 90-cent `spend_limit` as a guard.
 - **One shared sweater.** The public demo is one Sprite with one `data.json`: every visitor writes to the same list (merged by name, capped at 40 people). Don't type real sensitive details — the sample people (Mom, Jamie, Dad) are made up, and text you send goes to a free OpenRouter model that may be used for training.
 - **Push-to-talk, not a live call.** The Deepgram connector is HTTP-only (prerecorded `listen` + HTTP `speak`; no WebSocket realtime / Voice Agent), so you record a clip, wait ~1–2 s, and get one reply.
 - **Free LLM, best-effort.** Free OpenRouter models are rate-limited and can take 6–15 s (they spend reasoning tokens; `max_tokens` is set to 1400). The deterministic fallback keeps things working when they fail, so some replies are more templated than others.
